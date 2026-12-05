@@ -1,5 +1,5 @@
 ﻿<!DOCTYPE html>
-<html lang="zh-CN" data-theme="night" data-tab="on">
+<html lang="zh-CN" data-theme="night" data-tab="on" data-booting="1">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
@@ -158,6 +158,117 @@ img { display: block; max-width: 100%; }
   background: var(--bg); position: relative; display: flex; flex-direction: column;
   transition: background .5s ease;
 }
+
+/* ========== Boot splash ========== */
+html[data-booting="1"] .app,
+html[data-booting="1"] .status-bar,
+html[data-booting="1"] .island,
+html[data-booting="1"] .tabbar,
+html[data-booting="1"] .overlay-root,
+html[data-booting="1"] .home-indicator {
+  opacity: 0;
+  pointer-events: none;
+}
+.boot-splash {
+  position: absolute; inset: 0; z-index: 80;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  background: var(--bg-deep);
+  overflow: hidden;
+  transition: opacity .38s cubic-bezier(.32,.72,0,1), transform .42s cubic-bezier(.32,.72,0,1);
+}
+.boot-splash.is-done {
+  opacity: 0;
+  transform: translateY(-12px);
+  pointer-events: none;
+}
+html:not([data-booting="1"]) .boot-splash { display: none; }
+.boot-splash .boot-glow {
+  position: absolute; inset: -20% -30%;
+  background:
+    radial-gradient(ellipse 55% 40% at 50% 38%, color-mix(in srgb, var(--accent) 22%, transparent), transparent 70%),
+    radial-gradient(ellipse 40% 30% at 62% 58%, color-mix(in srgb, var(--accent-2) 14%, transparent), transparent 72%);
+  pointer-events: none;
+  animation: bootGlow 3.2s ease-in-out infinite alternate;
+}
+@keyframes bootGlow {
+  from { opacity: .7; transform: scale(1); }
+  to { opacity: 1; transform: scale(1.04); }
+}
+.boot-splash .boot-scan {
+  position: absolute; left: 0; right: 0; height: 28%;
+  top: -30%;
+  background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--accent) 8%, transparent), transparent);
+  animation: bootScan 2.4s cubic-bezier(.4,0,.2,1) infinite;
+  pointer-events: none;
+}
+@keyframes bootScan {
+  0% { top: -30%; opacity: 0; }
+  15% { opacity: 1; }
+  85% { opacity: .5; }
+  100% { top: 110%; opacity: 0; }
+}
+.boot-core {
+  position: relative; z-index: 1;
+  display: flex; flex-direction: column; align-items: center;
+  gap: 18px; padding: 0 28px;
+}
+.boot-ring {
+  position: relative; width: 128px; height: 128px;
+  display: grid; place-items: center;
+}
+.boot-ring svg {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  transform: rotate(-90deg);
+}
+.boot-ring .boot-track {
+  fill: none; stroke: color-mix(in srgb, var(--text) 10%, transparent); stroke-width: 2.5;
+}
+.boot-ring .boot-prog {
+  fill: none; stroke: url(#bootGrad); stroke-width: 2.5; stroke-linecap: round;
+  stroke-dasharray: 339.3;
+  stroke-dashoffset: calc(339.3 * (1 - var(--boot-pct, 0)));
+  transition: stroke-dashoffset .35s cubic-bezier(.22,1,.36,1);
+  filter: drop-shadow(0 0 6px color-mix(in srgb, var(--accent) 45%, transparent));
+}
+.boot-ring .boot-orbit {
+  position: absolute; inset: 8px; border-radius: 50%;
+  border: 1px solid color-mix(in srgb, var(--accent-2) 18%, transparent);
+  animation: bootOrbit 6s linear infinite;
+  pointer-events: none;
+}
+.boot-ring .boot-orbit::after {
+  content: ""; position: absolute; top: -2px; left: 50%;
+  width: 4px; height: 4px; margin-left: -2px; border-radius: 50%;
+  background: var(--accent-2);
+  box-shadow: 0 0 8px color-mix(in srgb, var(--accent-2) 70%, transparent);
+}
+@keyframes bootOrbit { to { transform: rotate(360deg); } }
+.boot-mark {
+  position: relative; z-index: 1;
+  font-family: var(--display); font-weight: 800; font-size: 22px;
+  letter-spacing: -.04em; color: var(--text);
+  text-shadow: 0 0 24px color-mix(in srgb, var(--accent) 35%, transparent);
+  transition: text-shadow .4s ease, color .4s ease;
+}
+.boot-splash.is-ready .boot-mark {
+  color: #fff;
+  text-shadow: 0 0 28px color-mix(in srgb, var(--accent) 55%, transparent),
+               0 0 48px color-mix(in srgb, var(--accent-2) 30%, transparent);
+}
+.boot-status {
+  font-family: var(--mono); font-size: 11px; font-weight: 600;
+  letter-spacing: .18em; text-transform: uppercase; color: var(--accent);
+}
+.boot-sub {
+  font-size: 13px; font-weight: 500; color: var(--text-2);
+  letter-spacing: -.01em; margin-top: -8px;
+}
+.boot-pct {
+  font-family: var(--mono); font-size: 13px; font-weight: 600;
+  color: var(--text-3); font-variant-numeric: tabular-nums;
+  letter-spacing: .04em; margin-top: 4px;
+}
+.boot-pct .n { color: var(--text); }
 .status-bar {
   height: 54px; padding: 12px 28px 0; display: flex; justify-content: space-between; align-items: flex-start;
   font-size: 15px; font-weight: 600; position: absolute; top: 0; left: 0; right: 0; z-index: 40;
@@ -237,11 +348,21 @@ html[data-tab="on"] .view:not(.home-view) { padding-bottom: 118px; }
 .stat-pill {
   background: var(--bg-elev); border: 1px solid var(--line); border-radius: 16px;
   padding: 12px 10px; text-align: center; box-shadow: var(--shadow-sm);
+  display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
+  gap: 4px; min-width: 0;
 }
-.stat-pill .k { font-size: 10px; color: var(--text-3); font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+.stat-pill .k {
+  font-size: 10px; color: var(--text-3); font-weight: 700; letter-spacing: .04em; text-transform: uppercase;
+  display: flex; align-items: center; justify-content: center; gap: 4px;
+  width: 100%; line-height: 1.2;
+}
+.stat-pill .k svg {
+  width: 11px; height: 11px; flex-shrink: 0; color: var(--accent); fill: currentColor;
+}
 .stat-pill .v {
-  font-size: 16px; font-weight: 750; margin-top: 4px; letter-spacing: -.02em;
-  display: inline-flex; align-items: flex-end; justify-content: center; gap: 0;
+  font-size: 16px; font-weight: 750; margin-top: 0; letter-spacing: -.02em;
+  display: flex; align-items: baseline; justify-content: center; gap: 0;
+  width: 100%; line-height: 1.15;
 }
 .stat-pill .v .n { line-height: 1; }
 .stat-pill .v .pct { font-size: .75em; line-height: 1; margin: 0 0 0.06em; align-self: flex-end; }
@@ -310,9 +431,16 @@ html[data-tab="on"] .view:not(.home-view) { padding-bottom: 118px; }
   color: var(--text-2); transition: background .22s ease, color .22s ease, box-shadow .22s ease;
   padding: 0 12px; white-space: nowrap;
 }
-.theme-seg button svg { width: 15px; height: 15px; flex-shrink: 0; }
+.theme-seg button svg {
+  width: 15px; height: 15px; flex-shrink: 0;
+  color: inherit; fill: currentColor;
+}
 .theme-seg button.active {
   background: var(--bg-elev); color: var(--text); box-shadow: var(--shadow-sm);
+}
+.theme-seg button.active svg {
+  color: #f5c118;
+  fill: #f5c118;
 }
 html[data-theme="night"] .theme-seg button.active {
   background: color-mix(in srgb, var(--bg-elev) 92%, var(--accent) 8%);
@@ -344,14 +472,7 @@ html[data-theme="night"] .theme-seg button.active {
   width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; flex-shrink: 0;
   background: var(--accent-grad-ico);
   color: #fff;
-  box-shadow:
-    0 4px 12px var(--accent-glow),
-    inset 0 1px 0 rgba(255,255,255,.18);
-}
-html[data-theme="night"] .list-item .ico {
-  box-shadow:
-    0 4px 14px color-mix(in srgb, var(--accent-glow) 70%, transparent),
-    inset 0 1px 0 rgba(255,255,255,.12);
+  box-shadow: none;
 }
 .list-item .ico svg { stroke: currentColor; display: block; position: relative; z-index: 1; }
 .list-item .ico.ico-gear {
@@ -460,16 +581,94 @@ html[data-theme="night"] .home-hero-img {
   text-shadow: none;
   pointer-events: none;
 }
-.home-top .icon-btn { pointer-events: auto; }
+.home-top .icon-btn { pointer-events: auto; position: relative; }
 .home-top > div { pointer-events: none; }
-.home-top .hello { font-size: 13px; color: var(--text-2); font-weight: 500; text-shadow: 0 1px 12px rgba(255,255,255,.35); }
-html[data-theme="night"] .home-top .hello { text-shadow: 0 1px 16px rgba(0,0,0,.55); }
-.home-top h1 {
-  font-family: var(--display); font-size: 30px; font-weight: 750;
-  letter-spacing: -.045em; margin-top: 2px;
-  text-shadow: 0 2px 18px rgba(255,255,255,.28);
+.home-top .hello-row {
+  display: flex; align-items: baseline; flex-wrap: nowrap; gap: 0 6px;
+  min-width: 0; max-width: calc(100% - 44px);
+  pointer-events: none;
 }
-html[data-theme="night"] .home-top h1 { text-shadow: 0 2px 20px rgba(0,0,0,.55); }
+.home-top .hello { font-size: 13px; color: var(--text-2); font-weight: 500; text-shadow: 0 1px 12px rgba(255,255,255,.35); white-space: nowrap; }
+html[data-theme="night"] .home-top .hello { text-shadow: 0 1px 16px rgba(0,0,0,.55); }
+.home-top .brand-inline {
+  font-family: var(--display); font-size: 12px; font-weight: 600;
+  letter-spacing: -.02em; color: var(--text-3); white-space: nowrap; flex-shrink: 0;
+  text-shadow: 0 1px 10px rgba(255,255,255,.18);
+}
+.home-top .brand-inline::before {
+  content: "·";
+  margin-right: 6px;
+  color: var(--text-3);
+  font-weight: 500;
+}
+html[data-theme="night"] .home-top .brand-inline { text-shadow: 0 1px 12px rgba(0,0,0,.4); }
+.home-range-hero {
+  position: relative;
+  z-index: 12;
+  margin: 10px 20px 0;
+  pointer-events: none;
+  opacity: calc(1 - var(--hero-cover, 0));
+  transform: translate3d(0, calc(var(--hero-cover, 0) * -10px), 0);
+  will-change: opacity, transform;
+}
+.home-range-hero .hr-label {
+  font-size: 11px; font-weight: 600; color: var(--text-2);
+  letter-spacing: .02em;
+  text-shadow: 0 1px 8px rgba(255,255,255,.22);
+}
+html[data-theme="night"] .home-range-hero .hr-label { text-shadow: 0 1px 10px rgba(0,0,0,.45); }
+.home-range-hero .hr-value {
+  display: flex; align-items: baseline; gap: 4px;
+  margin-top: 2px;
+  font-family: var(--display); font-weight: 750;
+  letter-spacing: -.04em; line-height: 1;
+  color: var(--text);
+  text-shadow: 0 1px 12px rgba(255,255,255,.18);
+}
+html[data-theme="night"] .home-range-hero .hr-value { text-shadow: 0 1px 14px rgba(0,0,0,.45); }
+.home-range-hero .hr-value #rangeVal { font-size: 40px; font-variant-numeric: tabular-nums; }
+.home-range-hero .hr-unit {
+  font-size: 13px; font-weight: 650; letter-spacing: -.01em;
+  color: var(--text-2); margin-bottom: 2px;
+}
+.home-range-hero .hr-soc {
+  display: flex; align-items: center; gap: 8px;
+  margin-top: 8px; max-width: 148px;
+}
+.home-range-hero .hr-soc-pct {
+  font-size: 12px; font-weight: 700; color: var(--text);
+  font-variant-numeric: tabular-nums; letter-spacing: -.01em;
+  min-width: 32px;
+}
+.home-range-hero .hr-soc-pct .pct {
+  font-size: 10px; font-weight: 650; color: var(--text-2); margin-left: 1px;
+}
+.home-range-hero .hr-soc-bar {
+  flex: 1; height: 4px; border-radius: 999px;
+  background: color-mix(in srgb, var(--text) 12%, transparent); overflow: hidden;
+}
+.home-range-hero .hr-soc-bar > i {
+  display: block; height: 100%; width: 0%; border-radius: inherit;
+  background: var(--accent-grad);
+  transition: width .72s cubic-bezier(.22,1,.36,1);
+}
+.home-view.entering .home-range-hero {
+  animation: rangeEnter .72s cubic-bezier(.32,.72,0,1) both;
+}
+@keyframes rangeEnter {
+  /* use translate (not transform) so scroll --hero-cover transform still applies after enter */
+  from { opacity: 0; translate: 0 8px; }
+  to { opacity: 1; translate: 0 0; }
+}
+.icon-btn .notif-dot {
+  position: absolute; top: -4px; right: -4px;
+  min-width: 14px; height: 14px; padding: 0 3px;
+  border-radius: 999px; background: #ff3b30; color: #fff;
+  font-size: 9px; font-weight: 750; line-height: 14px; text-align: center;
+  box-shadow: 0 0 0 2px var(--bg);
+  pointer-events: none;
+  z-index: 1;
+}
 .home-veil {
   position: absolute; left: 0; right: 0; bottom: 0;
   height: 144px; max-height: 31.304%;
@@ -537,7 +736,8 @@ html[data-theme="night"] .home-top h1 { text-shadow: 0 2px 20px rgba(0,0,0,.55);
   min-width: 0; min-height: 93px;
   gap: 0;
 }
-.m-cell.m-stat { gap: 10px; }
+.m-cell.m-stat,
+.m-cell.m-climate { gap: 10px; }
 .m-cell:not(:last-child)::after {
   content: ""; position: absolute; right: 0; top: 8px; bottom: 8px; width: 1px;
   background: var(--line);
@@ -546,8 +746,36 @@ html[data-theme="night"] .home-top h1 { text-shadow: 0 2px 20px rgba(0,0,0,.55);
   font-size: 10px; font-weight: 700; color: var(--text-3); letter-spacing: .05em;
   text-transform: uppercase; margin-bottom: 6px; line-height: 1.2;
 }
-.m-cell.m-stat .label { margin-bottom: 0; padding-bottom: 6px; }
-.m-cell .range-ring-mini { margin: 0 auto; }
+.m-cell.m-stat .label,
+.m-cell.m-climate .label { margin-bottom: 0; padding-bottom: 6px; }
+.m-cell.m-climate {
+  padding: 0 4px; overflow: hidden;
+}
+.climate-mini {
+  display: inline-flex; align-items: center; justify-content: center; gap: 2px;
+  min-height: 29px; max-width: 100%;
+}
+.climate-mini button {
+  width: 22px; height: 22px; flex: 0 0 22px; border-radius: 50%;
+  display: grid; place-items: center;
+  background: var(--bg-deep); border: 1px solid var(--line);
+  color: var(--text); font-size: 14px; font-weight: 600; line-height: 1;
+  padding: 0;
+}
+.climate-mini button:active { transform: scale(.92); }
+.climate-mini .climate-temp {
+  min-width: 28px; max-width: 36px; text-align: center;
+  font-size: 17px; font-weight: 750; letter-spacing: -.02em;
+  color: var(--accent-strong); line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.home-lower .stat-strip .stat-pill .v {
+  min-height: 22px; align-items: baseline;
+}
+.home-lower .stat-strip .stat-pill .v .suf {
+  font-size: .72em; font-weight: 700; color: var(--text-2);
+  margin-left: 2px; line-height: 1;
+}
 .m-cell .value {
   font-family: var(--font); font-size: 22px; font-weight: 700;
   letter-spacing: -.015em; margin-top: 0; padding-top: 4px; line-height: 1;
@@ -576,14 +804,6 @@ html[data-theme="night"] .home-top h1 { text-shadow: 0 2px 20px rgba(0,0,0,.55);
   font-size: 11px; color: var(--text-3); font-weight: 500;
   margin-top: auto; padding-top: 6px;
 }
-.range-ring-mini {
-  width: 54px; height: 54px; margin: 0 auto; position: relative;
-}
-.range-ring-mini svg { width: 54px; height: 54px; transform: rotate(-90deg); }
-.range-ring-mini .rv {
-  position: absolute; inset: 0; display: grid; place-items: center;
-  font-family: var(--font); font-size: 13px; font-weight: 600; color: var(--icon-mute);
-}
 .home-lower { padding: 8px 20px 118px; }
 .lock-line { display: flex; align-items: center; gap: 8px; margin: 4px 0 14px; }
 .home-lower .section-title { margin: 0 0 10px; }
@@ -603,11 +823,15 @@ html[data-theme="night"] .home-top h1 { text-shadow: 0 2px 20px rgba(0,0,0,.55);
 .trip-ico {
   width: 42px; height: 42px; border-radius: 14px; flex-shrink: 0;
   display: grid; place-items: center;
-  background: var(--accent-grad);
+  background: var(--accent-grad-ico);
   color: #fff;
-  box-shadow: 0 6px 16px var(--accent-glow);
+  box-shadow: none;
 }
-.trip-ico svg { width: 20px; height: 20px; fill: currentColor; }
+.trip-ico svg {
+  width: 20px; height: 20px;
+  fill: none; stroke: currentColor;
+  display: block;
+}
 .trip-body { flex: 1; min-width: 0; }
 .page-head { /* sticky rules live above */ }
 
@@ -724,12 +948,27 @@ html[data-theme="night"] .home-top h1 { text-shadow: 0 2px 20px rgba(0,0,0,.55);
 }
 .slider {
   -webkit-appearance: none; appearance: none; width: 100%; height: 4px; border-radius: 2px;
-  background: var(--ring-track); outline: none; margin: 14px 0 8px;
+  --slider-pct: 80%;
+  background: linear-gradient(
+    to right,
+    #19c781 0%,
+    #70c8ff var(--slider-pct),
+    var(--ring-track) var(--slider-pct)
+  );
+  outline: none; margin: 14px 0 8px;
 }
 .slider::-webkit-slider-thumb {
   -webkit-appearance: none; width: 22px; height: 22px; border-radius: 50%;
   background: var(--accent-grad); border: 3px solid var(--bg-elev);
   box-shadow: 0 2px 10px var(--accent-glow); cursor: pointer;
+}
+.slider::-moz-range-thumb {
+  width: 22px; height: 22px; border-radius: 50%;
+  background: var(--accent-grad); border: 3px solid var(--bg-elev);
+  box-shadow: 0 2px 10px var(--accent-glow); cursor: pointer;
+}
+.slider::-moz-range-track {
+  height: 4px; border-radius: 2px; background: transparent;
 }
 
 /* Profile / misc */
@@ -1119,6 +1358,16 @@ html.capture-figma .tabbar {
 }
 html.capture-figma .page-watermark { display: none !important; }
 html.capture-figma .overlay-root { display: none !important; }
+html.capture-figma .boot-splash { display: none !important; }
+html.capture-figma[data-booting="1"] .app,
+html.capture-figma[data-booting="1"] .status-bar,
+html.capture-figma[data-booting="1"] .island,
+html.capture-figma[data-booting="1"] .tabbar,
+html.capture-figma[data-booting="1"] .overlay-root,
+html.capture-figma[data-booting="1"] .home-indicator {
+  opacity: 1 !important;
+  pointer-events: auto !important;
+}
 </style>
 </head>
 <body>
@@ -1126,12 +1375,36 @@ html.capture-figma .overlay-root { display: none !important; }
 <div class="stage">
   <aside class="anno-col left">
     <div class="anno" data-anno="home"><b>Home</b>车模上左右贴边作背景；毛玻璃状态坞叠在 Hero 上。贴顶后不收起，随下方内容一并上移。</div>
-    <div class="anno" data-anno="motion"><b>Motion</b>Hero 视差被内容盖住后，顶部卡片与列表同向上移；上滚时 Hero 渐进回显。续航环弹性填充，Sheet 跟手。</div>
+    <div class="anno" data-anno="motion"><b>Motion</b>Hero 视差被内容盖住后，顶部卡片与列表同向上移；上滚时 Hero 渐进回显。续航数字入场滚动并随 Hero 淡出，Sheet 跟手。</div>
     <div class="anno" data-anno="island"><b>Island</b>锁车 / 充电 / 气候状态扩展 Dynamic Island。</div>
   </aside>
 
   <div class="phone-wrap">
     <div class="phone"><div class="phone-screen" id="frame">
+      <div class="boot-splash" id="bootSplash" role="status" aria-live="polite" aria-busy="true">
+        <div class="boot-glow" aria-hidden="true"></div>
+        <div class="boot-scan" aria-hidden="true"></div>
+        <div class="boot-core">
+          <div class="boot-ring" style="--boot-pct: 0">
+            <svg viewBox="0 0 120 120" aria-hidden="true">
+              <defs>
+                <linearGradient id="bootGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#2ad49a"/>
+                  <stop offset="55%" stop-color="#2ad49a"/>
+                  <stop offset="100%" stop-color="#70c8ff"/>
+                </linearGradient>
+              </defs>
+              <circle class="boot-track" cx="60" cy="60" r="54"/>
+              <circle class="boot-prog" cx="60" cy="60" r="54"/>
+            </svg>
+            <div class="boot-orbit" aria-hidden="true"></div>
+            <div class="boot-mark">DeanX</div>
+          </div>
+          <div class="boot-status">SYSTEM BOOT</div>
+          <div class="boot-sub" id="bootHint">正在同步车辆数据</div>
+          <div class="boot-pct"><span class="n" id="bootPct">0</span>%</div>
+        </div>
+      </div>
       <div class="status-bar">
         <span id="clock">9:41</span>
         <span class="right" aria-hidden="true">
@@ -1159,13 +1432,23 @@ html.capture-figma .overlay-root { display: none !important; }
               </div>
 
               <div class="home-top" id="homeTitle">
-                <div>
-                  <div class="hello" id="greetLine">晚上好，薛鼎</div>
-                  <h1 class="display">DeanX S1</h1>
+                <div class="hello-row">
+                  <span class="hello" id="greetLine">晚上好，薛鼎</span>
+                  <span class="brand-inline">DeanX S1</span>
                 </div>
-                <button class="icon-btn" data-nav="status" aria-label="车况" style="margin-top:4px">
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3 5 6v5.5c0 4.4 2.9 8.2 7 9.5 4.1-1.3 7-5.1 7-9.5V6l-7-3Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 9v6M9 12h6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+                <button class="icon-btn" data-nav="messages" aria-label="消息" style="margin-top:0">
+                  <!-- SF Symbols · bell.fill -->
+                  <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.6a6.4 6.4 0 0 0-6.4 6.4v2.15c0 .86-.28 1.7-.8 2.4L3.4 15.6A1.2 1.2 0 0 0 4.35 17.5h15.3a1.2 1.2 0 0 0 .95-1.9l-1.4-2.05a4.2 4.2 0 0 1-.8-2.4V9A6.4 6.4 0 0 0 12 2.6Zm0 18.4a2.4 2.4 0 0 0 2.3-1.8H9.7A2.4 2.4 0 0 0 12 21Z"/></svg>
+                  <span class="notif-dot" id="homeNotifBadge">3</span>
                 </button>
+              </div>
+              <div class="home-range-hero" id="homeRangeHero" aria-label="预估续航">
+                <div class="hr-label">预估续航</div>
+                <div class="hr-value"><span id="rangeVal">0</span><span class="hr-unit">km</span></div>
+                <div class="hr-soc" aria-label="电量">
+                  <div class="hr-soc-pct"><span id="heroSocVal">0</span><span class="pct">%</span></div>
+                  <div class="hr-soc-bar" aria-hidden="true"><i id="heroSocBar"></i></div>
+                </div>
               </div>
 
               <div class="home-dock-wrap" id="homeDock">
@@ -1177,23 +1460,14 @@ html.capture-figma .overlay-root { display: none !important; }
                     <button class="q-btn" id="qFlash"><span class="orb"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" aria-hidden="true"><path d="M10.542 4.583H8.708C5.042 4.583 2.75 7.15 2.75 11s2.292 6.417 5.958 6.417h1.834c.611 0 .916-.306.916-.917V5.5c0-.611-.305-.917-.916-.917Z" stroke="currentColor" stroke-width="1.56" stroke-linecap="round" stroke-linejoin="round"/><path d="M15.125 6.417h4.125M15.125 11h4.125M15.125 15.583h4.125" stroke="currentColor" stroke-width="1.56" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>闪灯</span></button>
                   </div>
                   <div class="metrics-dock">
-                    <div class="m-cell m-range">
-                      <div class="label">续航</div>
-                      <div class="range-ring-mini">
-                        <svg viewBox="0 0 54 54" aria-hidden="true">
-                          <defs>
-                            <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                              <stop offset="0%" stop-color="#19c781"/>
-                              <stop offset="52.9%" stop-color="#19c781"/>
-                              <stop offset="100%" stop-color="#70c8ff"/>
-                            </linearGradient>
-                          </defs>
-                          <circle cx="27" cy="27" r="22" fill="none" stroke="var(--ring-track)" stroke-width="4"/>
-                          <circle id="rangeRing" cx="27" cy="27" r="22" fill="none" stroke="url(#ringGrad)" stroke-width="4" stroke-linecap="round" stroke-dasharray="138.2" stroke-dashoffset="138.2"/>
-                        </svg>
-                        <div class="rv" id="rangeVal">428</div>
+                    <div class="m-cell m-climate">
+                      <div class="label">空调</div>
+                      <div class="climate-mini">
+                        <button type="button" id="homeTempMinus" aria-label="降温">−</button>
+                        <div class="climate-temp" id="homeTempVal">22°</div>
+                        <button type="button" id="homeTempPlus" aria-label="升温">+</button>
                       </div>
-                      <div class="unit">km</div>
+                      <div class="unit" id="homeClimateHint">已关闭</div>
                     </div>
                     <div class="m-cell m-stat">
                       <div class="label">电量 SOC</div>
@@ -1218,9 +1492,9 @@ html.capture-figma .overlay-root { display: none !important; }
                   </span>
                 </div>
                 <div class="stat-strip enter-item" data-d="2">
-                  <div class="stat-pill"><div class="k">本周里程</div><div class="v">186.4</div></div>
-                  <div class="stat-pill"><div class="k">均耗</div><div class="v">13.2</div></div>
-                  <div class="stat-pill"><div class="k">谷电占比</div><div class="v"><span class="n">64</span><span class="pct">%</span></div></div>
+                  <div class="stat-pill"><div class="k">本周里程</div><div class="v">186.4<span class="suf">km</span></div></div>
+                  <div class="stat-pill"><div class="k">均耗</div><div class="v">13.2<span class="suf">kWh</span></div></div>
+                  <div class="stat-pill"><div class="k">谷电占比</div><div class="v">64<span class="suf">%</span></div></div>
                 </div>
                 <div class="section-title enter-item" data-d="3"><h2>最近行程</h2><button data-nav="trips">全部</button></div>
                 <div class="trip-mini enter-item" data-d="4" data-nav="trips">
@@ -1242,11 +1516,15 @@ html.capture-figma .overlay-root { display: none !important; }
                   </div>
                 </div>
                 <div class="trip-mini enter-item" data-d="7" data-nav="status">
-                  <div class="row">
-                    <div>
-                      <div class="tiny">车辆快报</div>
-                      <div class="route" style="margin-top:4px;font-size:14px">胎压正常 · 舱内 22.4°</div>
-                      <div class="muted" style="margin-top:4px;font-size:12px">哨兵待命 · 固件 v2.4.1 可更新</div>
+                  <div class="row" style="align-items:center;gap:12px">
+                    <div class="trip-ico" aria-hidden="true">
+                      <!-- SF Symbols · shield.fill -->
+                      <svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M12 2.4 4.5 5.4v5.1c0 4.7 3.1 8.9 7.5 10.5 4.4-1.6 7.5-5.8 7.5-10.5V5.4L12 2.4Z"/></svg>
+                    </div>
+                    <div style="flex:1;min-width:0">
+                      <div class="tiny">车辆健康</div>
+                      <div class="route" style="margin-top:4px;font-size:14px">全部正常 · 胎压 / 舱温 OK</div>
+                      <div class="muted" style="margin-top:4px;font-size:12px">上次诊断今日 · 哨兵待命</div>
                     </div>
                     <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg>
                   </div>
@@ -1322,7 +1600,7 @@ html.capture-figma .overlay-root { display: none !important; }
             </div>
             <div class="card trip-mini enter-item" data-d="3" style="margin:0 0 10px;box-shadow:var(--shadow-sm)">
               <div class="trip-card">
-                <div class="trip-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2C8.1 2 5 5.1 5 9c0 5.2 7 13 7 13s7-7.8 7-13c0-3.9-3.1-7-7-7zm0 9.5A2.5 2.5 0 1 1 12 6a2.5 2.5 0 0 1 0 5.5z"/></svg></div>
+                <div class="trip-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 17V9V3L17.4 7.2L12.6 10.8M8.4 13.2908C4.8818 13.8841 2.4 15.3213 2.4 17C2.4 19.2091 6.69807 21 12 21C17.3019 21 21.6 19.2091 21.6 17C21.6 15.3213 19.1182 13.8841 15.6 13.2908" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
                 <div class="trip-body">
                   <div class="row"><div class="route">陆家嘴 → 虹桥枢纽</div><span class="tiny">今天 08:12</span></div>
                   <div class="stats"><span>里程 <b>28.6</b></span><span>均耗 <b>12.9</b></span><span>¥ <b>8.4</b></span></div>
@@ -1331,7 +1609,7 @@ html.capture-figma .overlay-root { display: none !important; }
             </div>
             <div class="card trip-mini enter-item" data-d="4" style="margin:0 0 10px">
               <div class="trip-card">
-                <div class="trip-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3 4 9v2h2v9h4v-6h4v6h4v-9h2V9l-8-6z"/></svg></div>
+                <div class="trip-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 17V9V3L17.4 7.2L12.6 10.8M8.4 13.2908C4.8818 13.8841 2.4 15.3213 2.4 17C2.4 19.2091 6.69807 21 12 21C17.3019 21 21.6 19.2091 21.6 17C21.6 15.3213 19.1182 13.8841 15.6 13.2908" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
                 <div class="trip-body">
                   <div class="row"><div class="route">徐汇滨江 → 家</div><span class="tiny">昨天 19:40</span></div>
                   <div class="stats"><span>里程 <b>11.2</b></span><span>均耗 <b>14.1</b></span><span>¥ <b>3.9</b></span></div>
@@ -1340,7 +1618,7 @@ html.capture-figma .overlay-root { display: none !important; }
             </div>
             <div class="card trip-mini enter-item" data-d="5" style="margin:0 0 10px">
               <div class="trip-card">
-                <div class="trip-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 8h-3V4H3c-1.1 0-2 .9-2 2v11h2a3 3 0 0 0 6 0h6a3 3 0 0 0 6 0h2v-5l-3-4zM6 18.5A1.5 1.5 0 1 1 6 15a1.5 1.5 0 0 1 0 3.5zm13.5-9 1.96 2.5H17V9.5h2.5zM18 18.5a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3z"/></svg></div>
+                <div class="trip-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 17V9V3L17.4 7.2L12.6 10.8M8.4 13.2908C4.8818 13.8841 2.4 15.3213 2.4 17C2.4 19.2091 6.69807 21 12 21C17.3019 21 21.6 19.2091 21.6 17C21.6 15.3213 19.1182 13.8841 15.6 13.2908" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
                 <div class="trip-body">
                   <div class="row"><div class="route">公司 → 迪士尼</div><span class="tiny">周三 14:05</span></div>
                   <div class="stats"><span>里程 <b>32.8</b></span><span>均耗 <b>13.2</b></span><span>¥ <b>10.1</b></span></div>
@@ -1349,7 +1627,7 @@ html.capture-figma .overlay-root { display: none !important; }
             </div>
             <div class="card trip-mini enter-item" data-d="6" style="margin:0 0 10px">
               <div class="trip-card">
-                <div class="trip-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2C8.1 2 5 5.1 5 9c0 5.2 7 13 7 13s7-7.8 7-13c0-3.9-3.1-7-7-7zm0 9.5A2.5 2.5 0 1 1 12 6a2.5 2.5 0 0 1 0 5.5z"/></svg></div>
+                <div class="trip-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 17V9V3L17.4 7.2L12.6 10.8M8.4 13.2908C4.8818 13.8841 2.4 15.3213 2.4 17C2.4 19.2091 6.69807 21 12 21C17.3019 21 21.6 19.2091 21.6 17C21.6 15.3213 19.1182 13.8841 15.6 13.2908" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
                 <div class="trip-body">
                   <div class="row"><div class="route">家 → 静安嘉里</div><span class="tiny">周二 12:30</span></div>
                   <div class="stats"><span>里程 <b>9.4</b></span><span>均耗 <b>11.8</b></span><span>¥ <b>2.7</b></span></div>
@@ -1358,7 +1636,7 @@ html.capture-figma .overlay-root { display: none !important; }
             </div>
             <div class="card trip-mini enter-item" data-d="7" style="margin:0 0 10px">
               <div class="trip-card">
-                <div class="trip-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3 4 9v2h2v9h4v-6h4v6h4v-9h2V9l-8-6z"/></svg></div>
+                <div class="trip-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 17V9V3L17.4 7.2L12.6 10.8M8.4 13.2908C4.8818 13.8841 2.4 15.3213 2.4 17C2.4 19.2091 6.69807 21 12 21C17.3019 21 21.6 19.2091 21.6 17C21.6 15.3213 19.1182 13.8841 15.6 13.2908" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
                 <div class="trip-body">
                   <div class="row"><div class="route">虹桥枢纽 → 家</div><span class="tiny">周一 21:08</span></div>
                   <div class="stats"><span>里程 <b>26.1</b></span><span>均耗 <b>13.5</b></span><span>¥ <b>7.9</b></span></div>
@@ -1367,7 +1645,7 @@ html.capture-figma .overlay-root { display: none !important; }
             </div>
             <div class="card trip-mini enter-item" data-d="8" style="margin:0 0 10px">
               <div class="trip-card">
-                <div class="trip-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2C8.1 2 5 5.1 5 9c0 5.2 7 13 7 13s7-7.8 7-13c0-3.9-3.1-7-7-7zm0 9.5A2.5 2.5 0 1 1 12 6a2.5 2.5 0 0 1 0 5.5z"/></svg></div>
+                <div class="trip-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 17V9V3L17.4 7.2L12.6 10.8M8.4 13.2908C4.8818 13.8841 2.4 15.3213 2.4 17C2.4 19.2091 6.69807 21 12 21C17.3019 21 21.6 19.2091 21.6 17C21.6 15.3213 19.1182 13.8841 15.6 13.2908" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
                 <div class="trip-body">
                   <div class="row"><div class="route">家 → 张江科学城</div><span class="tiny">周日 09:20</span></div>
                   <div class="stats"><span>里程 <b>18.7</b></span><span>均耗 <b>12.4</b></span><span>¥ <b>5.6</b></span></div>
@@ -1376,7 +1654,7 @@ html.capture-figma .overlay-root { display: none !important; }
             </div>
             <div class="card trip-mini enter-item" data-d="9" style="margin:0 0 10px">
               <div class="trip-card">
-                <div class="trip-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 8h-3V4H3c-1.1 0-2 .9-2 2v11h2a3 3 0 0 0 6 0h6a3 3 0 0 0 6 0h2v-5l-3-4zM6 18.5A1.5 1.5 0 1 1 6 15a1.5 1.5 0 0 1 0 3.5zm13.5-9 1.96 2.5H17V9.5h2.5zM18 18.5a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3z"/></svg></div>
+                <div class="trip-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 17V9V3L17.4 7.2L12.6 10.8M8.4 13.2908C4.8818 13.8841 2.4 15.3213 2.4 17C2.4 19.2091 6.69807 21 12 21C17.3019 21 21.6 19.2091 21.6 17C21.6 15.3213 19.1182 13.8841 15.6 13.2908" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
                 <div class="trip-body">
                   <div class="row"><div class="route">五角场 → 中山公园</div><span class="tiny">周六 16:45</span></div>
                   <div class="stats"><span>里程 <b>14.3</b></span><span>均耗 <b>13.8</b></span><span>¥ <b>4.8</b></span></div>
@@ -1385,7 +1663,7 @@ html.capture-figma .overlay-root { display: none !important; }
             </div>
             <div class="card trip-mini enter-item" data-d="10" style="margin:0 0 10px">
               <div class="trip-card">
-                <div class="trip-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3 4 9v2h2v9h4v-6h4v6h4v-9h2V9l-8-6z"/></svg></div>
+                <div class="trip-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 17V9V3L17.4 7.2L12.6 10.8M8.4 13.2908C4.8818 13.8841 2.4 15.3213 2.4 17C2.4 19.2091 6.69807 21 12 21C17.3019 21 21.6 19.2091 21.6 17C21.6 15.3213 19.1182 13.8841 15.6 13.2908" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
                 <div class="trip-body">
                   <div class="row"><div class="route">公司 → 外滩</div><span class="tiny">周五 18:55</span></div>
                   <div class="stats"><span>里程 <b>8.9</b></span><span>均耗 <b>15.2</b></span><span>¥ <b>3.3</b></span></div>
@@ -1401,11 +1679,13 @@ html.capture-figma .overlay-root { display: none !important; }
               <div><h1>我的</h1><div class="sub">Profile</div></div>
               <div class="theme-seg theme-seg--head" id="themeSeg" role="group" aria-label="外观主题">
                 <button type="button" data-theme-set="day" aria-pressed="false">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+                  <!-- SF Symbols · sun.max.fill -->
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 7.2a4.8 4.8 0 1 0 0 9.6 4.8 4.8 0 0 0 0-9.6Zm0-4.7a1 1 0 0 1 1 1V5a1 1 0 1 1-2 0V3.5a1 1 0 0 1 1-1Zm0 15.5a1 1 0 0 1 1 1V21.5a1 1 0 1 1-2 0V19a1 1 0 0 1 1-1ZM4.22 4.22a1 1 0 0 1 1.41 0l1.06 1.06a1 1 0 0 1-1.41 1.41L4.22 5.63a1 1 0 0 1 0-1.41Zm12.09 12.09a1 1 0 0 1 1.41 0l1.06 1.06a1 1 0 1 1-1.41 1.41l-1.06-1.06a1 1 0 0 1 0-1.41ZM2.5 12a1 1 0 0 1 1-1H5a1 1 0 1 1 0 2H3.5a1 1 0 0 1-1-1Zm15 0a1 1 0 0 1 1-1H20.5a1 1 0 1 1 0 2H18.5a1 1 0 0 1-1-1ZM4.22 19.78a1 1 0 0 1 0-1.41l1.06-1.06a1 1 0 1 1 1.41 1.41l-1.06 1.06a1 1 0 0 1-1.41 0Zm12.09-12.09a1 1 0 0 1 0-1.41l1.06-1.06a1 1 0 1 1 1.41 1.41l-1.06 1.06a1 1 0 0 1-1.41 0Z"/></svg>
                   <span>日间</span>
                 </button>
                 <button type="button" class="active" data-theme-set="night" aria-pressed="true">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.2 13.4A7.5 7.5 0 1 1 10.6 3.8 6 6 0 0 0 20.2 13.4Z"/></svg>
+                  <!-- SF Symbols · moon.fill -->
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21.1 14.35A8.8 8.8 0 0 1 9.65 2.9 9.9 9.9 0 1 0 21.1 14.35Z"/></svg>
                   <span>夜间</span>
                 </button>
               </div>
@@ -1421,9 +1701,15 @@ html.capture-figma .overlay-root { display: none !important; }
               </div>
             </div>
             <div class="stat-strip enter-item" data-d="3">
-              <div class="stat-pill"><div class="k">总里程</div><div class="v">12,480</div></div>
-              <div class="stat-pill"><div class="k">积分</div><div class="v">3,260</div></div>
-              <div class="stat-pill"><div class="k">碳减</div><div class="v"><span class="n">18</span><span class="pct">%</span></div></div>
+              <div class="stat-pill"><div class="k"><!-- SF Symbols · gauge.with.needle -->
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2A9.8 9.8 0 0 0 2.2 13c0 .66.54 1.2 1.2 1.2h1.1a1.2 1.2 0 0 0 0-2.4A7.4 7.4 0 0 1 12 5.6a7.4 7.4 0 0 1 7.5 6.2 1.2 1.2 0 1 0 2.38-.4A9.8 9.8 0 0 0 12 3.2Zm4.05 5.1a1.1 1.1 0 0 0-1.5.2l-2.7 3.6a2.4 2.4 0 1 0 1.75 1.3l2.7-3.6a1.1 1.1 0 0 0-.25-1.5ZM6.4 16.6a1.2 1.2 0 0 0 0 2.4h11.2a1.2 1.2 0 1 0 0-2.4H6.4Z"/></svg>
+                总里程</div><div class="v">12,480</div></div>
+              <div class="stat-pill"><div class="k"><!-- SF Symbols · star.fill -->
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.4 14.7 8.3l6.5.6-4.9 4.2 1.5 6.3L12 16.5 6.2 19.4l1.5-6.3-4.9-4.2 6.5-.6L12 2.4Z"/></svg>
+                积分</div><div class="v">3,260</div></div>
+              <div class="stat-pill"><div class="k"><!-- SF Symbols · leaf.fill -->
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.7 3.3c-4.2-.5-8.5.8-11.4 3.7C6.4 9.9 5.2 13.2 5.4 16.5l-2.1 2.1a1 1 0 1 0 1.4 1.4l2.1-2.1c3.3.2 6.6-1 9.5-3.9 2.9-2.9 4.2-7.2 3.7-11.4a1 1 0 0 0-.93-.93ZM9.9 16.6c-.5-1.9-.2-3.9.9-5.7 1.4 1.1 2.6 2.5 3.4 4.1-1.4.9-2.9 1.4-4.3 1.6Z"/></svg>
+                碳减</div><div class="v"><span class="n">18</span><span class="pct">%</span></div></div>
             </div>
             <div class="card enter-item" data-d="4" style="padding:6px 16px">
               <div class="list-item" data-nav="status"><div class="ico"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M9 16.5C9 16.5 15 13.5 15 9V3.75L9 1.5L3 3.75V9C3 13.5 9 16.5 9 16.5Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg></div><div class="meta"><div class="title">车辆健康</div><div class="desc">全部正常 · 上次诊断今日</div></div><svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg></div>
@@ -1670,6 +1956,7 @@ html.capture-figma .overlay-root { display: none !important; }
     <div class="anno" data-anno="theme"><b>Theme</b>绿色占绝大多数；粉蓝 / 粉青紫仅作渐变末端点缀。</div>
     <div class="anno" data-anno="data"><b>Data</b>充电/能耗曲线含轴网与单位，次级页偏专业可视化。</div>
     <div class="anno" data-anno="assets"><b>Assets</b>静默占位，无 REPLACE 字样。PNG 放入 assets/ 即替换。</div>
+    <div class="anno" data-anno="boot"><b>Boot</b>进首页前预载车模/座舱/字体；最短约 1s，超时 6s 仍进入。</div>
   </aside>
 </div>
 
@@ -1716,6 +2003,91 @@ html.capture-figma .overlay-root { display: none !important; }
   function initAssets() {
     $$("img[data-asset]").forEach((el) => loadAsset(el, el.dataset.asset));
     refreshHero();
+  }
+
+  function setBootProgress(pct) {
+    const p = Math.max(0, Math.min(1, pct));
+    const ring = $("#bootSplash .boot-ring");
+    const label = $("#bootPct");
+    if (ring) ring.style.setProperty("--boot-pct", p.toFixed(3));
+    if (label) label.textContent = String(Math.round(p * 100));
+  }
+  function preloadUrl(url) {
+    return new Promise((resolve) => {
+      const img = new Image();
+      img.decoding = "async";
+      img.onload = img.onerror = () => resolve(url);
+      img.src = url;
+    });
+  }
+  function criticalAssetUrls() {
+    const hero = store.theme === "night" ? "car-hero-night.webp" : "car-hero-day.webp";
+    const keys = [hero, "car-hero-day.webp", "car-hero-night.webp", "avatar-xueding.webp", "cabin-interior.webp", "cabin-garage.webp", "car-top.webp"];
+    const urls = [];
+    const seen = new Set();
+    keys.forEach((k) => {
+      const primary = ASSETS[k]?.[0];
+      if (primary && !seen.has(primary)) { seen.add(primary); urls.push(primary); }
+    });
+    return urls;
+  }
+  async function preloadCritical(onProgress) {
+    const urls = criticalAssetUrls();
+    const total = urls.length + 1; // + fonts
+    let done = 0;
+    const bump = () => { done += 1; onProgress?.(done / total); };
+    onProgress?.(0);
+    const fontP = (document.fonts?.ready || Promise.resolve()).then(bump, bump);
+    const imgPs = urls.map((u) => preloadUrl(u).then(bump));
+    await Promise.all([fontP, ...imgPs]);
+  }
+  function dismissBootSplash() {
+    return new Promise((resolve) => {
+      const splash = $("#bootSplash");
+      if (!splash) {
+        document.documentElement.removeAttribute("data-booting");
+        resolve();
+        return;
+      }
+      splash.classList.add("is-ready");
+      setBootProgress(1);
+      setTimeout(() => {
+        splash.classList.add("is-done");
+        splash.setAttribute("aria-busy", "false");
+        setTimeout(() => {
+          document.documentElement.removeAttribute("data-booting");
+          splash.remove();
+          resolve();
+        }, 400);
+      }, 220);
+    });
+  }
+  async function runBootGate() {
+    const hint = $("#bootHint");
+    const hints = ["正在同步车辆数据", "校准能量模型", "连接车端会话"];
+    let hi = 0;
+    const hintIv = setInterval(() => {
+      hi = (hi + 1) % hints.length;
+      if (hint) hint.textContent = hints[hi];
+    }, 900);
+    const t0 = performance.now();
+    const minMs = 1000;
+    const maxMs = 6000;
+    let settled = false;
+    const work = preloadCritical((pct) => {
+      /* keep a soft ceiling under 96% until fully settled */
+      setBootProgress(Math.min(0.96, pct * 0.96));
+    }).then(() => { settled = true; });
+    await Promise.race([
+      work.then(async () => {
+        const remain = Math.max(0, minMs - (performance.now() - t0));
+        if (remain) await new Promise((r) => setTimeout(r, remain));
+      }),
+      new Promise((r) => setTimeout(r, maxMs)),
+    ]);
+    clearInterval(hintIv);
+    if (hint) hint.textContent = settled ? "就绪" : "进入原型";
+    await dismissBootSplash();
   }
 
   function syncThemeUI(theme) {
@@ -1828,12 +2200,20 @@ html.capture-figma .overlay-root { display: none !important; }
     view._enterTimer = setTimeout(() => view.classList.remove("entering"), 900);
 
     if (name === "home") {
-      countUp((v) => { $("#rangeVal").textContent = String(Math.round(v)); }, store.rangeKm, 600);
+      const rangeEl = $("#rangeVal");
+      const heroSoc = $("#heroSocVal");
+      const enterMs = 720;
+      store._rangeEnterUntil = performance.now() + enterMs + 40;
+      if (rangeEl) rangeEl.textContent = "0";
+      if (heroSoc) heroSoc.textContent = "0";
+      animateHeroSocBar(0, false);
+      countUp((v) => { if (rangeEl) rangeEl.textContent = String(Math.round(v)); }, store.rangeKm, enterMs);
       countUp((v) => {
         const n = Math.round(v);
+        if (heroSoc) heroSoc.textContent = String(n);
         $("#socVal").innerHTML = `<span class="n">${n}</span><span class="pct">%</span>`;
-      }, store.soc, 600);
-      animateRing(Math.min(store.rangeKm / 620, 1));
+      }, store.soc, enterMs);
+      animateHeroSocBar(store.soc / 100, true);
     }
     if (name === "charge") {
       countUp((v) => {
@@ -1927,6 +2307,10 @@ html.capture-figma .overlay-root { display: none !important; }
     if (!window.__FIGMA_CAPTURE__) location.hash = name;
     highlightAnno(name);
     if (name === "climate") syncClimateUI();
+    if (name === "messages") {
+      const badge = $("#homeNotifBadge");
+      if (badge) badge.hidden = true;
+    }
     if (!window.__FIGMA_CAPTURE__) playEnter(name);
     else {
       if (name === "climate") syncClimateUI();
@@ -1940,26 +2324,47 @@ html.capture-figma .overlay-root { display: none !important; }
   }
   function highlightAnno(name) {
     $$(".anno").forEach((a) => a.classList.remove("active"));
-    if (name === "home") $$('[data-anno="home"],[data-anno="motion"],[data-anno="island"]').forEach((a) => a.classList.add("active"));
+    if (name === "boot") $$('[data-anno="boot"]').forEach((a) => a.classList.add("active"));
+    if (name === "home") $$('[data-anno="home"],[data-anno="motion"],[data-anno="island"],[data-anno="boot"]').forEach((a) => a.classList.add("active"));
     if (name === "settings") $$('[data-anno="theme"]').forEach((a) => a.classList.add("active"));
     if (name === "energy" || name === "charge") $$('[data-anno="data"]').forEach((a) => a.classList.add("active"));
     if (name === "cabin" || name === "profile") $$('[data-anno="assets"]').forEach((a) => a.classList.add("active"));
   }
 
-  function animateRing(pct) {
-    const ring = $("#rangeRing"); if (!ring) return;
-    const C = 2 * Math.PI * 22;
-    ring.style.transition = "stroke-dashoffset 1.05s cubic-bezier(.22,1,.36,1)";
-    ring.style.strokeDasharray = String(C);
-    ring.style.strokeDashoffset = String(C);
+  function animateHeroSocBar(pct, animate) {
+    const bar = $("#heroSocBar"); if (!bar) return;
+    const w = `${Math.max(0, Math.min(100, pct * 100))}%`;
+    if (!animate) {
+      bar.style.transition = "none";
+      bar.style.width = w;
+      return;
+    }
+    bar.style.transition = "none";
+    bar.style.width = "0%";
     requestAnimationFrame(() => requestAnimationFrame(() => {
-      ring.style.strokeDashoffset = String(C * (1 - pct));
+      bar.style.transition = "width .72s cubic-bezier(.22,1,.36,1)";
+      bar.style.width = w;
     }));
   }
-  function syncHome() {
-    $("#rangeVal").textContent = store.rangeKm;
+  function syncHomeClimate() {
+    const t = store.temp[store.zone] ?? store.temp.driver;
+    const homeTemp = $("#homeTempVal");
+    const homeHint = $("#homeClimateHint");
+    if (homeTemp) homeTemp.textContent = t + "°";
+    if (homeHint) homeHint.textContent = store.climateOn ? "已开启 · Auto" : "已关闭";
+  }
+  function syncHome(opts = {}) {
+    const entering = performance.now() < (store._rangeEnterUntil || 0);
+    if (!entering || opts.forceRange) {
+      $("#rangeVal").textContent = store.rangeKm;
+    }
     const socHtml = `<span class="n">${store.soc}</span><span class="pct">%</span>`;
-    $("#socVal").innerHTML = socHtml;
+    if (!entering || opts.forceSoc) {
+      $("#socVal").innerHTML = socHtml;
+      const heroSoc = $("#heroSocVal");
+      if (heroSoc) heroSoc.textContent = String(store.soc);
+      animateHeroSocBar(store.soc / 100, false);
+    }
     $("#liveSoc").innerHTML = socHtml;
     const lockChip = $("#lockChip");
     const lockLabel = lockChip.querySelector(".chip-label");
@@ -1968,6 +2373,7 @@ html.capture-figma .overlay-root { display: none !important; }
     $("#qLock").classList.toggle("on", store.locked);
     $("#qClimate").classList.toggle("on", store.climateOn);
     $("#qCharge").classList.toggle("on", store.charging);
+    syncHomeClimate();
     if (store.charging) {
       $("#chargeVal").textContent = store.powerKw.toFixed(0) + " kW";
       $("#chargeSub").textContent = "充电中";
@@ -1981,7 +2387,6 @@ html.capture-figma .overlay-root { display: none !important; }
       $("#powerVal").textContent = "— kW";
       $("#btnStartCharge").textContent = "连接充电";
     }
-    animateRing(Math.min(store.rangeKm / 620, 1));
   }
 
   function syncClimateUI() {
@@ -1989,6 +2394,7 @@ html.capture-figma .overlay-root { display: none !important; }
     $("#tempVal").textContent = t + "°";
     $("#tempDial").style.setProperty("--temp-pct", String(Math.max(8, Math.min(100, ((t - 16) / 14) * 100))));
     $("#climateHint").textContent = store.climateOn ? "已开启 · Auto" : "已关闭";
+    syncHomeClimate();
     $$("#zoneSeg [data-zone]").forEach((b) => b.classList.toggle("active", b.dataset.zone === store.zone));
     $$("[data-heat]").forEach((btn) => {
       const lv = store.heat[btn.dataset.heat];
@@ -2222,14 +2628,16 @@ html.capture-figma .overlay-root { display: none !important; }
       const b = e.target.closest("[data-zone]"); if (!b) return;
       store.zone = b.dataset.zone; syncClimateUI(); haptic();
     });
-    $("#tempMinus").addEventListener("click", () => {
-      store.temp[store.zone] = Math.max(16, store.temp[store.zone] - 1); store.climateOn = true;
+    const nudgeTemp = (delta) => {
+      store.temp[store.zone] = Math.max(16, Math.min(30, store.temp[store.zone] + delta));
+      store.climateOn = true;
       syncClimateUI(); syncHome(); haptic();
-    });
-    $("#tempPlus").addEventListener("click", () => {
-      store.temp[store.zone] = Math.min(30, store.temp[store.zone] + 1); store.climateOn = true;
-      syncClimateUI(); syncHome(); haptic();
-    });
+      setIsland(`气候 ${store.temp[store.zone]}°`);
+    };
+    $("#tempMinus").addEventListener("click", () => nudgeTemp(-1));
+    $("#tempPlus").addEventListener("click", () => nudgeTemp(1));
+    $("#homeTempMinus").addEventListener("click", (e) => { e.stopPropagation(); nudgeTemp(-1); });
+    $("#homeTempPlus").addEventListener("click", (e) => { e.stopPropagation(); nudgeTemp(1); });
     $("#climatePower").addEventListener("click", () => {
       store.climateOn = !store.climateOn; syncClimateUI(); syncHome();
       setIsland(store.climateOn ? `气候 ${store.temp.driver}°` : "气候已关闭"); haptic();
@@ -2241,11 +2649,19 @@ html.capture-figma .overlay-root { display: none !important; }
       store.climateOn = true; syncHome();
       setIsland(`气候 ${store.temp.driver}° · 已同步`); toast("气候设置已应用到车辆"); banner("Climate Applied"); haptic();
     });
+    const syncSocSlider = () => {
+      const el = $("#targetSoc"); if (!el) return;
+      const min = +el.min || 50, max = +el.max || 100, val = +el.value;
+      const pct = ((val - min) / (max - min)) * 100;
+      el.style.setProperty("--slider-pct", `${pct}%`);
+    };
     $("#targetSoc").addEventListener("input", (e) => {
       store.targetSoc = +e.target.value;
       $("#targetSocLabel").innerHTML = `<span class="n">${store.targetSoc}</span><span class="pct">%</span>`;
       $("#estRange").textContent = Math.round(620 * (store.targetSoc / 100)) + " km";
+      syncSocSlider();
     });
+    syncSocSlider();
 
     $("#qSentry").addEventListener("click", () => {
       store.sentry = !store.sentry; $("#qSentry").classList.toggle("on", store.sentry);
@@ -2304,12 +2720,15 @@ html.capture-figma .overlay-root { display: none !important; }
   function layoutHomeHero() {
     const hero = $("#heroStage");
     const title = $("#homeTitle");
+    const range = $("#homeRangeHero");
     const dock = $("#homeDock");
     if (!hero || !title || !dock) return;
     const h = hero.offsetHeight || 460;
     const titleH = title.offsetHeight || 54;
+    const rangeH = range?.offsetHeight || 0;
     title.style.marginTop = `${62 - h}px`;
-    dock.style.marginTop = `${Math.max(24, 388 - 62 - titleH)}px`;
+    // Compact range sits under title; dock still lands over lower car
+    dock.style.marginTop = `${Math.max(20, 388 - 62 - titleH - rangeH - 4)}px`;
   }
 
   function updateParallaxSticky(view) {
@@ -2329,7 +2748,9 @@ html.capture-figma .overlay-root { display: none !important; }
     // Fully invisible by the time dock settles under the title (~0.45 of hero height).
     const range = Math.max(140, hero.offsetHeight * 0.45);
     const cover = Math.max(0, Math.min(1, y / range));
-    hero.style.setProperty("--hero-cover", cover.toFixed(3));
+    const coverVal = cover.toFixed(3);
+    hero.style.setProperty("--hero-cover", coverVal);
+    view.style.setProperty("--hero-cover", coverVal);
   }
 
   function onViewParallax(view) {
@@ -2365,14 +2786,25 @@ html.capture-figma .overlay-root { display: none !important; }
     });
   }
 
-  function boot() {
+  async function boot() {
     const cap = new URLSearchParams(location.search).get("capture");
     if (cap) {
       window.__FIGMA_CAPTURE__ = true;
       document.documentElement.classList.add("capture-figma");
+      document.documentElement.removeAttribute("data-booting");
+      $("#bootSplash")?.remove();
     }
     setTheme(store.theme, { silent: true });
-    initAssets(); bind(); syncHome(); syncClimateUI(); bindParallax();
+
+    if (!window.__FIGMA_CAPTURE__) {
+      await runBootGate();
+    } else {
+      document.documentElement.removeAttribute("data-booting");
+    }
+
+    initAssets(); bind();
+    store._rangeEnterUntil = performance.now() + 1200; /* avoid syncHome flashing final km before enter count-up */
+    syncHome(); syncClimateUI(); bindParallax();
     const tick = () => { $("#clock").textContent = new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }); };
     tick(); setInterval(tick, 30000);
     const applyHash = () => {
