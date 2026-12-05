@@ -6,8 +6,13 @@ figma-capture.manifest.results.json
 # Source jimeng dumps (duplicates of assets/)
 jimeng-*.png
 
+# Full-res originals (local only; Pages uses WebP)
+assets/originals/
+
 # OS / editor
 .DS_Store
 Thumbs.db
 *.tmp
 _patch_*.py
+_push_*.py
+_finish_*.py
