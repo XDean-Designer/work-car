@@ -1,0 +1,13 @@
+# Local QA / capture
+.figma-qa/
+figma-capture.manifest.json
+figma-capture.manifest.results.json
+
+# Source jimeng dumps (duplicates of assets/)
+jimeng-*.png
+
+# OS / editor
+.DS_Store
+Thumbs.db
+*.tmp
+_patch_*.py

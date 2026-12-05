@@ -1,2 +1,0 @@
-# DeanX
-EV portfolio prototype.
