@@ -132,13 +132,57 @@ img { display: block; max-width: 100%; }
   gap: 28px; align-items: center; justify-items: center;
   padding: 36px 24px;
   background:
+    radial-gradient(ellipse 75% 85% at 50% 50%, transparent 52%, rgba(0,0,0,.5) 100%),
     radial-gradient(ellipse 70% 50% at 50% 35%, rgba(46,230,168,.05), transparent 55%),
     radial-gradient(ellipse 40% 35% at 78% 78%, rgba(77,163,255,.04), transparent 50%),
     var(--stage-bg);
 }
-.anno-col { width: min(260px,100%); display: flex; flex-direction: column; gap: 12px; }
-.anno-col.left { justify-self: end; }
-.anno-col.right { justify-self: start; }
+.anno-col { width: min(260px,100%); display: flex; flex-direction: column; gap: 10px; }
+.anno-col.right {
+  justify-self: start; max-height: calc(100vh - 72px); overflow-y: auto;
+  scrollbar-width: none;
+}
+.anno-col.right::-webkit-scrollbar { display: none; }
+
+/* Demo control nav (outside the phone) */
+.demo-nav {
+  justify-self: end; width: min(260px,100%);
+  max-height: calc(100vh - 150px); margin-top: 56px;
+  display: flex; flex-direction: column;
+  border-radius: 18px; background: rgba(255,255,255,.03); border: 1px solid rgba(255,255,255,.07);
+  color: #b7c4ce; font-size: 12px;
+}
+.dn-head { display: flex; align-items: baseline; justify-content: space-between; padding: 14px 16px 10px; border-bottom: 1px solid rgba(255,255,255,.06); }
+.dn-head b { color: #e8eef3; font-size: 13px; font-weight: 700; }
+.dn-head span { font: 600 9.5px var(--mono); color: #6d7e8c; letter-spacing: .12em; text-transform: uppercase; }
+.dn-body { flex: 1; min-height: 0; overflow-y: auto; padding: 4px 12px 10px; scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.12) transparent; }
+.dn-group h4 {
+  margin: 12px 4px 7px; font-size: 10px; font-weight: 700; color: #2ee6a8;
+  letter-spacing: .12em;
+}
+.dn-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.dn-list { display: flex; flex-direction: column; gap: 6px; }
+.demo-nav button {
+  min-height: 32px; padding: 0 10px; border-radius: 9px;
+  background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.07);
+  color: #b7c4ce; font-size: 12px; font-weight: 600; text-align: left;
+  transition: background .2s, border-color .2s, color .2s, transform .12s;
+}
+.demo-nav button:hover { background: rgba(255,255,255,.07); color: #e8eef3; }
+.demo-nav button:active { transform: scale(.97); }
+.demo-nav button.is-active { background: rgba(46,230,168,.1); border-color: rgba(46,230,168,.38); color: #2ee6a8; }
+.demo-nav .dn-wide { grid-column: 1 / -1; }
+.dn-toggle { display: flex; align-items: center; justify-content: space-between; }
+.dn-sw { position: relative; width: 28px; height: 16px; border-radius: 999px; background: rgba(255,255,255,.12); transition: background .2s; flex-shrink: 0; }
+.dn-sw::after { content: ""; position: absolute; top: 2px; left: 2px; width: 12px; height: 12px; border-radius: 50%; background: #8b98a5; transition: transform .22s cubic-bezier(.32,.72,0,1), background .2s; }
+.dn-toggle.is-on { color: #e8eef3; }
+.dn-toggle.is-on .dn-sw { background: rgba(46,230,168,.45); }
+.dn-toggle.is-on .dn-sw::after { transform: translateX(12px); background: #2ee6a8; }
+.demo-nav .dn-act { color: #e0b84a; border-color: rgba(224,184,74,.2); background: rgba(224,184,74,.06); }
+.demo-nav .dn-reset {
+  margin: 0 12px 12px; display: flex; align-items: center; justify-content: center; gap: 6px;
+  color: #e8eef3; border-color: rgba(255,255,255,.12);
+}
 .anno {
   padding: 14px 15px; border-radius: 14px;
   background: rgba(255,255,255,.035); border: 1px solid rgba(255,255,255,.07);
@@ -149,10 +193,30 @@ img { display: block; max-width: 100%; }
 
 /* Phone */
 .phone {
+  position: relative;
   width: 390px; height: 844px; border-radius: 54px;
-  background: var(--phone-bezel); padding: 11px;
-  box-shadow: 0 0 0 1px rgba(255,255,255,.05), 0 40px 100px rgba(0,0,0,.55), inset 0 0 0 1px rgba(255,255,255,.04);
+  padding: 9px; border: 2px solid transparent;
+  background:
+    linear-gradient(var(--phone-bezel), var(--phone-bezel)) padding-box,
+    linear-gradient(140deg, #b4bcc6 0%, #59616b 18%, #23272c 42%, #2c3137 62%, #6b737d 84%, #c3cad3 100%) border-box;
+  box-shadow: 0 0 0 1px rgba(0,0,0,.6), 0 40px 100px rgba(0,0,0,.55), inset 0 0 0 1.5px rgba(0,0,0,.85);
 }
+.phone-key {
+  position: absolute; width: 5px; border-radius: 3px 0 0 3px; left: -6px;
+  background: linear-gradient(90deg, #4a525c 0%, #a9b1bb 45%, #3a4048 100%);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.25), 0 0 0 .5px rgba(0,0,0,.6);
+}
+.phone-key.mute { top: 168px; height: 30px; }
+.phone-key.vol-up { top: 226px; height: 58px; }
+.phone-key.vol-down { top: 298px; height: 58px; }
+.phone-key.power {
+  left: auto; right: -6px; top: 248px; height: 94px; border-radius: 0 3px 3px 0;
+  background: linear-gradient(270deg, #4a525c 0%, #a9b1bb 45%, #3a4048 100%);
+}
+html.is-mobile .phone-key,
+html.capture-figma .phone-key { display: none; }
+html.is-mobile .phone,
+html.capture-figma .phone { border: 0 !important; }
 .phone-screen {
   width: 100%; height: 100%; border-radius: 44px; overflow: hidden;
   background: var(--bg); position: relative; display: flex; flex-direction: column;
@@ -1528,7 +1592,9 @@ html[data-theme="night"] .haptic-flash { background: rgba(46,230,168,.06); }
 
 @media (max-width: 960px) {
   .stage { grid-template-columns: 1fr; gap: 16px; padding: 16px; }
-  .anno-col { width: min(390px,100%); order: 2; }
+  .anno-col { width: min(390px,100%); order: 3; }
+  .anno-col.right { max-height: none; justify-self: center; }
+  .demo-nav { width: min(390px,100%); order: 2; justify-self: center; max-height: none; margin-top: 0; }
   .phone-wrap { order: 1; }
   .stage-brand { position: static; text-align: center; width: 100%; margin-bottom: 4px; }
 }
@@ -1554,6 +1620,7 @@ html.is-mobile body {
   box-sizing: border-box;
 }
 html.is-mobile .stage-brand,
+html.is-mobile .demo-nav,
 html.is-mobile .anno-col {
   display: none !important;
 }
@@ -1618,6 +1685,7 @@ html.capture-figma body {
   min-height: 0 !important;
 }
 html.capture-figma .stage-brand,
+html.capture-figma .demo-nav,
 html.capture-figma .anno-col { display: none !important; }
 html.capture-figma .stage {
   display: block !important;
@@ -1712,14 +1780,74 @@ html.capture-figma[data-booting="1"] .home-indicator {
 <body>
 <div class="stage-brand"><div class="logo">DeanX</div><div class="sub">Product UI Prototype</div></div>
 <div class="stage">
-  <aside class="anno-col left">
-    <div class="anno" data-anno="home"><b>Home</b>车模上左右贴边作背景；毛玻璃状态坞叠在 Hero 上。贴顶后不收起，随下方内容一并上移。</div>
-    <div class="anno" data-anno="motion"><b>Motion</b>Hero 视差被内容盖住后，顶部卡片与列表同向上移；上滚时 Hero 渐进回显。续航数字入场滚动并随 Hero 淡出。充电闪光+脉冲、闪灯、迎宾灯、锁车扫光、空调气流均叠在车模上。</div>
-    <div class="anno" data-anno="island"><b>Island</b>锁车 / 充电 / 气候状态扩展 Dynamic Island。</div>
+  <aside class="demo-nav" id="demoNav" aria-label="原型演示导航">
+    <div class="dn-head"><b>原型演示</b><span>Demo Control</span></div>
+    <div class="dn-body">
+      <section class="dn-group">
+        <h4>页面</h4>
+        <div class="dn-grid">
+          <button type="button" data-demo-page="home">首页</button>
+          <button type="button" data-demo-page="charge">充电</button>
+          <button type="button" data-demo-page="trips">行程</button>
+          <button type="button" data-demo-page="profile">我的</button>
+          <button type="button" data-demo-page="climate">气候</button>
+          <button type="button" data-demo-page="status">车辆健康</button>
+          <button type="button" data-demo-page="energy">能耗分析</button>
+          <button type="button" data-demo-page="stations">充电站地图</button>
+          <button type="button" data-demo-page="cabin">远程座舱</button>
+          <button type="button" data-demo-page="messages">消息</button>
+          <button type="button" data-demo-page="ota">固件 OTA</button>
+          <button type="button" data-demo-page="settings">设置</button>
+        </div>
+      </section>
+      <section class="dn-group">
+        <h4>车辆状态</h4>
+        <div class="dn-list">
+          <button type="button" class="dn-toggle" data-demo-toggle="lock"><span>锁车</span><i class="dn-sw" aria-hidden="true"></i></button>
+          <button type="button" class="dn-toggle" data-demo-toggle="climate"><span>空调</span><i class="dn-sw" aria-hidden="true"></i></button>
+          <button type="button" class="dn-toggle" data-demo-toggle="charge"><span>充电中</span><i class="dn-sw" aria-hidden="true"></i></button>
+          <button type="button" class="dn-toggle" data-demo-toggle="low"><span>低电量 ≤20%</span><i class="dn-sw" aria-hidden="true"></i></button>
+          <button type="button" class="dn-toggle" data-demo-toggle="sentry"><span>哨兵模式</span><i class="dn-sw" aria-hidden="true"></i></button>
+          <button type="button" class="dn-toggle" data-demo-toggle="vent"><span>远程通风</span><i class="dn-sw" aria-hidden="true"></i></button>
+          <button type="button" class="dn-toggle" data-demo-toggle="night"><span>夜间主题</span><i class="dn-sw" aria-hidden="true"></i></button>
+          <button type="button" class="dn-act" data-demo-act="full">充电完成（直接充满）</button>
+        </div>
+      </section>
+      <section class="dn-group">
+        <h4>动效</h4>
+        <div class="dn-grid">
+          <button type="button" data-demo-act="flash">闪灯</button>
+          <button type="button" data-demo-act="welcome">迎宾灯</button>
+          <button type="button" data-demo-act="sweep">锁车扫光</button>
+          <button type="button" data-demo-act="air">空调气流</button>
+          <button type="button" data-demo-act="scan">蓝图扫描</button>
+          <button type="button" data-demo-act="locate">找车波纹</button>
+          <button type="button" class="dn-wide" data-demo-act="boot">重播启动加载页</button>
+        </div>
+      </section>
+      <section class="dn-group">
+        <h4>反馈组件</h4>
+        <div class="dn-grid">
+          <button type="button" data-demo-act="toast">成功提示</button>
+          <button type="button" data-demo-act="toast-err">失败提示</button>
+          <button type="button" data-demo-act="banner">顶部横幅</button>
+          <button type="button" data-demo-act="island">灵动岛</button>
+          <button type="button" data-demo-act="sheet">底部弹层</button>
+          <button type="button" data-demo-act="modal">确认弹窗</button>
+          <button type="button" class="dn-wide" data-demo-act="action">操作菜单</button>
+        </div>
+      </section>
+    </div>
+    <button type="button" class="dn-reset" data-demo-act="reset">
+      <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2.5 8a5.5 5.5 0 1 0 1.61-3.89M2.5 2.5v3.2h3.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      重置原型
+    </button>
   </aside>
 
   <div class="phone-wrap">
-    <div class="phone"><div class="phone-screen" id="frame">
+    <div class="phone">
+      <i class="phone-key mute" aria-hidden="true"></i><i class="phone-key vol-up" aria-hidden="true"></i><i class="phone-key vol-down" aria-hidden="true"></i><i class="phone-key power" aria-hidden="true"></i>
+      <div class="phone-screen" id="frame">
       <div class="boot-splash" id="bootSplash" role="status" aria-live="polite" aria-busy="true">
         <div class="boot-glow" aria-hidden="true"></div>
         <div class="boot-scan" aria-hidden="true"></div>
@@ -2412,9 +2540,13 @@ html.capture-figma[data-booting="1"] .home-indicator {
   </div>
 
   <aside class="anno-col right">
+    <div class="anno" data-anno="home"><b>Home</b>车模上左右贴边作背景；毛玻璃状态坞叠在 Hero 上。贴顶后不收起，随下方内容一并上移。</div>
+    <div class="anno" data-anno="motion"><b>Motion</b>Hero 被内容盖住时同向上移，上滚渐进回显；续航数字入场滚动。充电脉冲、闪灯、迎宾灯、锁车扫光、空调气流均叠在车模上。</div>
+    <div class="anno" data-anno="island"><b>Island</b>锁车 / 充电 / 气候状态扩展 Dynamic Island。</div>
     <div class="anno" data-anno="theme"><b>Theme</b>绿色占绝大多数；粉蓝 / 粉青紫仅作渐变末端点缀。</div>
     <div class="anno" data-anno="data"><b>Data</b>充电/能耗曲线含轴网与单位，次级页偏专业可视化。</div>
-    <div class="anno" data-anno="assets"><b>Assets</b>静默占位，无 REPLACE 字样。PNG 放入 assets/ 即替换。</div>
+    <div class="anno" data-anno="health"><b>Health</b>俯视蓝图只保留轮廓、轮胎、电池：线稿描出 → 光束扫描并点亮部件与三维网格 → 标注弹出、评分计数。电芯格随 SOC 点亮。</div>
+    <div class="anno" data-anno="cabin"><b>Cabin</b>监控画面 HUD 叠加车内环境；按钮下方即时状态，通风带倒计时；哨兵开启绿灯呼吸、关闭转琥珀提示；车库定位波纹。</div>
     <div class="anno" data-anno="boot"><b>Boot</b>进首页前预载车模/座舱/字体；最短约 1s，超时 6s 仍进入。</div>
   </aside>
 </div>
@@ -2515,7 +2647,6 @@ html.capture-figma[data-booting="1"] .home-indicator {
         splash.setAttribute("aria-busy", "false");
         setTimeout(() => {
           document.documentElement.removeAttribute("data-booting");
-          splash.remove();
           resolve();
         }, 400);
       }, 220);
@@ -2556,6 +2687,7 @@ html.capture-figma[data-booting="1"] .home-indicator {
       b.classList.toggle("active", on);
       b.setAttribute("aria-pressed", on ? "true" : "false");
     });
+    syncDemoNav();
   }
   function setTheme(theme, { silent = false } = {}) {
     if (theme !== "day" && theme !== "night") return;
@@ -2774,6 +2906,7 @@ html.capture-figma[data-booting="1"] .home-indicator {
       if (badge) badge.hidden = true;
     }
     if (name === "status") runBlueprintScan(!!window.__FIGMA_CAPTURE__);
+    syncDemoNav();
     clearInterval(store._camIv);
     if (name === "cabin") {
       syncCabin(); tickCabinClock();
@@ -2796,7 +2929,8 @@ html.capture-figma[data-booting="1"] .home-indicator {
     if (name === "home") $$('[data-anno="home"],[data-anno="motion"],[data-anno="island"],[data-anno="boot"]').forEach((a) => a.classList.add("active"));
     if (name === "settings") $$('[data-anno="theme"]').forEach((a) => a.classList.add("active"));
     if (name === "energy" || name === "charge") $$('[data-anno="data"]').forEach((a) => a.classList.add("active"));
-    if (name === "cabin" || name === "profile") $$('[data-anno="assets"]').forEach((a) => a.classList.add("active"));
+    if (name === "status") $$('[data-anno="health"]').forEach((a) => a.classList.add("active"));
+    if (name === "cabin") $$('[data-anno="cabin"]').forEach((a) => a.classList.add("active"));
   }
 
   function replayFx(el, cls, ms) {
@@ -2970,6 +3104,7 @@ html.capture-figma[data-booting="1"] .home-indicator {
       $("#btnStartCharge").textContent = "连接充电";
     }
     syncBlueprint();
+    syncDemoNav();
   }
 
   function syncClimateUI() {
@@ -3140,6 +3275,35 @@ html.capture-figma[data-booting="1"] .home-indicator {
       ? `${String(Math.floor(left / 60000)).padStart(2, "0")}:${String(Math.floor(left / 1000) % 60).padStart(2, "0")}`
       : "未开启";
     $("#qClimateSub").textContent = `${store.temp.driver}°`;
+    syncDemoNav();
+  }
+  function toggleSentry() {
+    store.sentry = !store.sentry;
+    syncCabin();
+    setIsland(store.sentry ? "哨兵模式开启" : "哨兵已关闭", store.sentry);
+    toast(store.sentry ? "哨兵模式已开启" : "哨兵模式已关闭"); haptic();
+  }
+  function stopVent() {
+    store.ventUntil = 0; clearInterval(store._ventIv);
+  }
+  function toggleVent() {
+    if (store.ventUntil) {
+      stopVent(); toast("远程通风已关闭"); syncCabin(); haptic();
+      return;
+    }
+    store.ventUntil = Date.now() + 10 * 60 * 1000;
+    clearInterval(store._ventIv);
+    store._ventIv = setInterval(() => {
+      if (Date.now() >= store.ventUntil) stopVent();
+      syncCabin();
+    }, 1000);
+    syncCabin(); toast("远程通风 10 分钟已启动"); setIsland("通风中"); haptic();
+  }
+  function findCar() {
+    flashLights();
+    $("#qFind").classList.add("on");
+    replayFx($("#garageLocate"), "is-finding", 3300);
+    setTimeout(() => $("#qFind").classList.remove("on"), 1100);
   }
   function tickCabinClock() {
     const el = $("#cabinCamTime"); if (!el) return;
@@ -3177,6 +3341,119 @@ html.capture-figma[data-booting="1"] .home-indicator {
       store.powerKw = 0; clearInterval(store._chargeIv); setIsland("充电已结束"); toast("已结束充电会话");
     }
     haptic(); syncHome(); drawCharts();
+  }
+
+  const DEMO_DEFAULTS = { soc: 72, temp: 22 };
+  const currentView = () => $(".view.active")?.dataset.view || "home";
+  function syncDemoNav() {
+    const nav = $("#demoNav"); if (!nav) return;
+    const view = currentView();
+    $$("[data-demo-page]", nav).forEach((b) => b.classList.toggle("is-active", b.dataset.demoPage === view));
+    const states = {
+      lock: store.locked, climate: store.climateOn, charge: store.charging, low: store.soc <= 20,
+      sentry: store.sentry, vent: store.ventUntil > Date.now(), night: store.theme === "night",
+    };
+    $$("[data-demo-toggle]", nav).forEach((b) => {
+      const on = !!states[b.dataset.demoToggle];
+      b.classList.toggle("is-on", on);
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+  }
+  function demoGo(view, then) {
+    closeOverlays();
+    if (currentView() !== view) {
+      navigate(view);
+      if (then) setTimeout(then, 450);
+    } else if (then) then();
+  }
+  function setLowBattery(on) {
+    if (on) {
+      if (store.charging) { store.charging = false; store.powerKw = 0; clearInterval(store._chargeIv); }
+      store._preLowSoc = store.soc > 20 ? store.soc : DEMO_DEFAULTS.soc;
+      store.soc = 18;
+      setIsland("电量低 · 18%", true);
+    } else {
+      store.soc = store._preLowSoc ?? DEMO_DEFAULTS.soc;
+    }
+    store.rangeKm = rangeFromSoc(store.soc);
+    syncHome(); drawCharts();
+  }
+  function replayBootSplash() {
+    const splash = $("#bootSplash"); if (!splash) return;
+    closeOverlays();
+    splash.classList.remove("is-ready", "is-done");
+    splash.setAttribute("aria-busy", "true");
+    setBootProgress(0);
+    document.documentElement.setAttribute("data-booting", "1");
+    const t0 = performance.now(), dur = 1500;
+    const step = (now) => {
+      const p = Math.min(1, (now - t0) / dur);
+      setBootProgress(p * 0.96);
+      if (p < 1) requestAnimationFrame(step);
+      else dismissBootSplash().then(() => { store.history = ["home"]; navigate("home", { replace: true }); });
+    };
+    requestAnimationFrame(step);
+  }
+  function resetPrototype() {
+    closeOverlays();
+    clearInterval(store._chargeIv); stopVent();
+    Object.assign(store, {
+      locked: true, climateOn: false, charging: false, powerKw: 0, sentry: false,
+      soc: DEMO_DEFAULTS.soc, rangeKm: rangeFromSoc(DEMO_DEFAULTS.soc), targetSoc: 90, _preLowSoc: null,
+    });
+    store.temp.driver = store.temp.passenger = DEMO_DEFAULTS.temp;
+    setTheme("night", { silent: true });
+    syncClimateUI(); syncCabin(); syncHome();
+    store.history = ["home"];
+    navigate("home", { replace: true });
+  }
+  const DEMO_TOGGLES = {
+    lock: () => demoGo("home", toggleLock),
+    climate: () => demoGo("home", toggleClimateQuick),
+    charge: () => demoGo("home", toggleCharge),
+    low: () => { setLowBattery(store.soc > 20); demoGo("home"); },
+    sentry: () => demoGo("cabin", toggleSentry),
+    vent: () => demoGo("cabin", toggleVent),
+    night: () => setTheme(store.theme === "night" ? "day" : "night"),
+  };
+  const DEMO_ACTS = {
+    full: () => {
+      store.soc = store.targetSoc; store.rangeKm = rangeFromSoc(store.soc);
+      completeCharge();
+      demoGo("home", () => fx.socFlash(true));
+    },
+    flash: () => demoGo("home", flashLights),
+    welcome: () => demoGo("home", () => fx.lamps("welcome")),
+    sweep: () => demoGo("home", () => fx.sweep()),
+    air: () => demoGo("home", () => fx.air(false)),
+    scan: () => currentView() === "status" ? runBlueprintScan(false) : demoGo("status"),
+    locate: () => demoGo("cabin", findCar),
+    boot: replayBootSplash,
+    toast: () => toast("操作成功"),
+    "toast-err": () => toast("网络异常，请重试", "err"),
+    banner: () => banner(`充电已完成 · SOC ${store.targetSoc}%`),
+    island: () => setIsland("哨兵：有人靠近车辆", true),
+    sheet: () => {
+      openSheet(`<h2 style="font-size:18px;font-weight:750;margin-bottom:8px;letter-spacing:-.02em">预约充电</h2>
+        <p class="muted" style="margin-bottom:16px">今晚 23:00 · 目标 SOC ${store.targetSoc}% · 预计 01:10 完成</p>
+        <button class="btn btn-primary btn-block" id="sheetOk">确认预约</button>`);
+      $("#sheetOk").onclick = () => { closeOverlays(); toast("预约已保存"); };
+    },
+    modal: () => demoGo("ota", () => $("#otaInstall").click()),
+    action: () => demoGo("messages", () => $("[data-action='clear-msg']").click()),
+    reset: resetPrototype,
+  };
+  function bindDemoNav() {
+    const nav = $("#demoNav"); if (!nav) return;
+    nav.addEventListener("click", (e) => {
+      const page = e.target.closest("[data-demo-page]");
+      if (page) { closeOverlays(); navigate(page.dataset.demoPage); return; }
+      const tg = e.target.closest("[data-demo-toggle]");
+      if (tg) { DEMO_TOGGLES[tg.dataset.demoToggle]?.(); syncDemoNav(); return; }
+      const act = e.target.closest("[data-demo-act]");
+      if (act) { DEMO_ACTS[act.dataset.demoAct]?.(); syncDemoNav(); }
+    });
+    syncDemoNav();
   }
 
   function bind() {
@@ -3253,35 +3530,11 @@ html.capture-figma[data-booting="1"] .home-indicator {
     });
     syncSocSlider();
 
-    const toggleSentry = () => {
-      store.sentry = !store.sentry;
-      syncCabin();
-      setIsland(store.sentry ? "哨兵模式开启" : "哨兵已关闭", store.sentry);
-      toast(store.sentry ? "哨兵模式已开启" : "哨兵模式已关闭"); haptic();
-    };
     $("#qSentry").addEventListener("click", toggleSentry);
     $("#sentryCta").addEventListener("click", toggleSentry);
-    $("#qVent").addEventListener("click", () => {
-      if (store.ventUntil) {
-        store.ventUntil = 0; clearInterval(store._ventIv);
-        toast("远程通风已关闭"); syncCabin(); haptic();
-        return;
-      }
-      store.ventUntil = Date.now() + 10 * 60 * 1000;
-      clearInterval(store._ventIv);
-      store._ventIv = setInterval(() => {
-        if (Date.now() >= store.ventUntil) { store.ventUntil = 0; clearInterval(store._ventIv); }
-        syncCabin();
-      }, 1000);
-      syncCabin(); toast("远程通风 10 分钟已启动"); setIsland("通风中"); haptic();
-    });
-    $("#qFind").addEventListener("click", () => {
-      flashLights();
-      const loc = $("#garageLocate");
-      $("#qFind").classList.add("on");
-      replayFx(loc, "is-finding", 3300);
-      setTimeout(() => $("#qFind").classList.remove("on"), 1100);
-    });
+    $("#qVent").addEventListener("click", toggleVent);
+    $("#qFind").addEventListener("click", findCar);
+    bindDemoNav();
 
     $("#otaInstall").addEventListener("click", () => {
       openModal(`<h2 style="font-size:18px;font-weight:750;margin-bottom:8px">预约 OTA 安装</h2>
